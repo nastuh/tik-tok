@@ -6,23 +6,18 @@ import sys
 import re
 import subprocess
 
-# ---------- НАСТРОЙКИ ----------
 TREE_WIDTH = 24
 TREE_ROWS = 17
 TREE_COLUMN_X = 65
 FPS = 15
 FRAME_TIME = 1.0 / FPS
 
-# ГЛОБАЛЬНЫЙ СДВИГ ТЕКСТА (в секундах).
-# Если текст ОТСТАЕТ от музыки — сделай это число МЕНЬШЕ (например, -0.5).
-# Если текст СПЕШИТ (появляется раньше музыки) — сделай БОЛЬШЕ (например, 0.5).
 OFFSET = 0.0 
 
 RESET = "\033[0m"
 def rgb(r, g, b):
     return f"\033[38;2;{int(r)};{int(g)};{int(b)}m"
 
-# ---------- ПАЛИТРЫ ДЛЯ ЁЛКИ ----------
 PALETTES = [
     [(30, 200, 90), (90, 255, 150)],
     [(40, 160, 240), (100, 210, 255)],
@@ -36,7 +31,7 @@ PALETTES = [
 TREE_CHARS = list("#*@%&801xo+=")
 STAR_CHARS = ["★", "*", "✦", "◆", "✧"]
 
-# ---------- ТЕКСТ ПЕСНИ (ТОЧНЫЙ ТАЙМИНГ ПОД ОРИГИНАЛ) ----------
+
 LYRICS = [
     (0.0,   3.6,  "A face on a lover with a fire in his heart"),
     (4.3,   8.0,  "A man undercover, but you tore me apart"),
@@ -60,7 +55,7 @@ LYRICS = [
 ]
 SONG_DURATION = 63.0 
 
-# ---------- АУДИО ----------
+
 AUDIO_FILE = "last_christmas.mp3"
 audio_proc = None
 
@@ -68,7 +63,6 @@ def start_audio():
     global audio_proc
     if os.path.exists(AUDIO_FILE):
         try:
-            # Запускаем музыку с самого начала файла
             audio_proc = subprocess.Popen(
                 ["afplay", AUDIO_FILE],
                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
@@ -86,7 +80,6 @@ def stop_audio():
 
 os.system("cls" if os.name == "nt" else "clear")
 
-# ---------- ГЕНЕРАЦИЯ ЁЛКИ ----------
 def generate_tree():
     lines = []
     for i in range(TREE_ROWS):
@@ -145,12 +138,11 @@ def render_tree(t, tick):
         out.append(" " * pad_l + line_str + " " * pad_r)
     return out
 
-# ---------- ОТРИСОВКА ТЕКСТА ----------
 def render_lyrics(now):
     lines_out = []
     active_idx = -1
     
-    # Ищем активную строку
+
     for idx, (start_t, end_t, _) in enumerate(LYRICS):
         if now >= start_t:
             active_idx = idx
@@ -161,7 +153,6 @@ def render_lyrics(now):
         if now < start_t:
             break
 
-        # Плавное появление букв
         if now <= end_t:
             progress = (now - start_t) / (end_t - start_t)
             visible_chars = int(len(full_text) * progress)
@@ -192,7 +183,6 @@ def render_lyrics(now):
             
     return lines_out
 
-# ---------- ГЛАВНЫЙ ЦИКЛ ----------
 def main():
     start_audio()
     hide_cursor()
@@ -201,7 +191,7 @@ def main():
     
     try:
         while True:
-            # Применяем OFFSET к текущему времени
+    
             now = (time.time() - start) + OFFSET
             tick += 1
 
